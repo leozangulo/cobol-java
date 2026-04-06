@@ -1,0 +1,77 @@
+* ================================================================
+* DEFINICIONES VSAM PARA ARCHIVO DE POLIZAS
+* ================================================================
+
+* DEFINIR CLUSTER VSAM
+DEFINE CLUSTER                          -
+       (NAME(PROD.POLIZAS.VSAM)         -
+        INDEXED                         -
+        RECORDSIZE(350 350)             -
+        KEYS(10 0)                      -
+        FREESPACE(10 10)                -
+        SHAREOPTIONS(2 3)               -
+        SPEED                           -
+        REUSE                           -
+        VOLUMES(PROD01)                 -
+        CYLINDERS(100 50)               -
+        CONTROLINTERVALSIZE(4096)       -
+        BUFFERSPACE(262144))            -
+       DATA                             -
+       (NAME(PROD.POLIZAS.VSAM.DATA)    -
+        CONTROLINTERVALSIZE(4096))      -
+       INDEX                            -
+       (NAME(PROD.POLIZAS.VSAM.INDEX)   -
+        CONTROLINTERVALSIZE(2048))
+
+* DEFINIR PATH ALTERNATIVO POR RFC
+DEFINE AIX                              -
+       (NAME(PROD.POLIZAS.AIX.RFC)      -
+        RELATE(PROD.POLIZAS.VSAM)       -
+        KEYS(13 52)                     -
+        RECORDSIZE(350 350)             -
+        FREESPACE(10 10)                -
+        SHAREOPTIONS(2 3)               -
+        UPGRADE                         -
+        VOLUMES(PROD01)                 -
+        CYLINDERS(20 10))               -
+       DATA                             -
+       (NAME(PROD.POLIZAS.AIX.RFC.DATA)) -
+       INDEX                            -
+       (NAME(PROD.POLIZAS.AIX.RFC.INDEX))
+
+DEFINE PATH                             -
+       (NAME(PROD.POLIZAS.PATH.RFC)     -
+        PATHENTRY(PROD.POLIZAS.AIX.RFC) -
+        UPDATE)
+
+* ================================================================
+* LAYOUT DEL REGISTRO VSAM
+* ================================================================
+* OFFSET  LENGTH  FIELD NAME           DESCRIPTION
+* ------  ------  -----------------    ---------------------------
+* 000     10      POL-NUM              Numero de Poliza (KEY)
+* 010     02      POL-TIPO             Tipo de Poliza
+* 012     40      POL-ASEG-NOM         Nombre Asegurado
+* 052     40      POL-ASEG-APE         Apellido Asegurado
+* 092     13      POL-ASEG-RFC         RFC Asegurado (ALT KEY)
+* 105     08      POL-ASEG-FN          Fecha Nacimiento
+* 113     01      POL-ASEG-SEX         Sexo
+* 114     08      POL-FEC-INI          Fecha Inicio
+* 122     08      POL-FEC-FIN          Fecha Fin
+* 130     11      POL-PRIMA            Prima (9(09)V99)
+* 141     13      POL-SUMA-ASEG        Suma Asegurada (9(11)V99)
+* 154     01      POL-ESTADO           Estado (A/V/C)
+* 155     06      POL-AGENTE           Codigo Agente
+* 161     40      POL-BEN-NOM          Nombre Beneficiario
+* 201     13      POL-BEN-RFC          RFC Beneficiario
+* 214     03      POL-BEN-PORC         Porcentaje Beneficiario
+* 217     50      FILLER               Reservado
+* ------
+* 267     TOTAL RECORD LENGTH (sin RDW)
+* 
+* NOTA: VSAM agrega 4 bytes RDW = 271 bytes totales
+* ================================================================
+
+* COMANDOS PARA CREAR VSAM
+* IDCAMS DEFINE CLUSTER ...
+* BLDINDEX INFILE(POLVSAM) OUTFILE(AIXRFC)

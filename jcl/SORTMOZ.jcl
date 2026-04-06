@@ -1,0 +1,45 @@
+//SORTMOZ  JOB (ACCT),'SORT MOZART',
+//         CLASS=A,
+//         MSGCLASS=X,
+//         MSGLEVEL=(1,1),
+//         NOTIFY=&SYSUID
+//*
+//* JOB PARA ORDENAR ARCHIVO USANDO DFSORT
+//* ORDENA POR POSICIONES 5-10
+//* SALIDA: MOZART.txt
+//*
+//STEP010  EXEC PGM=SORT
+//SYSOUT   DD SYSOUT=*
+//SYSPRINT DD SYSOUT=*
+//SYSUDUMP DD SYSOUT=*
+//*
+//* ARCHIVO DE ENTRADA - POLIZAS VSAM
+//SORTIN   DD DSN=PROD.POLIZAS.VSAM,DISP=SHR
+//*
+//* ARCHIVO DE SALIDA - MOZART.txt
+//SORTOUT  DD DSN=PROD.MOZART.TXT,
+//            DISP=(NEW,CATLG,DELETE),
+//            UNIT=SYSDA,
+//            SPACE=(TRK,(50,10),RLSE),
+//            DCB=(RECFM=FB,LRECL=350,BLKSIZE=35000)
+//*
+//* AREA DE TRABAJO PARA SORT
+//SORTWK01 DD UNIT=SYSDA,SPACE=(CYL,(10,5))
+//SORTWK02 DD UNIT=SYSDA,SPACE=(CYL,(10,5))
+//SORTWK03 DD UNIT=SYSDA,SPACE=(CYL,(10,5))
+//*
+//* CONTROL CARDS PARA DFSORT
+//SYSIN    DD *
+  SORT FIELDS=(5,6,CH,A)
+  OPTION EQUALS
+/*
+//*
+//* CAMPOS DE ORDENAMIENTO:
+//* FIELDS=(5,6,CH,A)
+//*   5    = Posición inicial (byte 5)
+//*   6    = Longitud (6 bytes: posiciones 5-10)
+//*   CH   = Tipo de dato: Character
+//*   A    = Orden Ascendente
+//*
+//* OPTION EQUALS = Mantiene orden original para registros iguales
+//*
